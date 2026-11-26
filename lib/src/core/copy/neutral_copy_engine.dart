@@ -325,6 +325,42 @@ class CopyStrategy {
       emptyValue: '（没有填写）',
     );
   }
+
+  static SelfieCopy selfie() {
+    return const SelfieCopy(
+      captureTitle: '拍下此刻的样子',
+      captureSubtitle: '不是为了打分，只是让今天的精神面貌有一个可以直观看回去的痕迹。',
+      noteLabel: '写一句此刻的话',
+      noteHint: '此刻的状态、在想什么、身体感觉如何……可以留空。',
+      shutterLabel: '按下快门',
+      retakeLabel: '重拍',
+      saveLabel: '保存这张',
+      savedTitle: '已经记下来了',
+      savedBody: '它是一张随时可以回看的「此刻」。',
+      permissionTitle: '需要相机权限',
+      permissionBody: '自拍只在本机拍摄，保存在应用私有目录，不会上传。请在系统弹窗里允许相机权限；如果一直打不开，可以到系统设置里为 ResetSelf 打开相机。',
+      permissionAction: '重试相机',
+      cameraErrorTitle: '暂时打不开相机',
+      cameraErrorBody: '可以稍后再试，或检查这台设备是否有可用的摄像头。',
+      switchCameraLabel: '切换摄像头',
+      historyTitle: '自拍记录',
+      historySubtitle: '按时间回看每一张「此刻的样子」。',
+      historyEmpty: '还没有自拍记录。随时可以拍一张此刻的样子。',
+      captureCta: '拍一张此刻',
+      editNoteLabel: '修改这句话',
+      deleteConfirmTitle: '删除这张自拍？',
+      deleteConfirmBody: '照片和当时的文字会一起移除，无法恢复。',
+      deleteLabel: '删除',
+      cancelLabel: '取消',
+      emptyNoteValue: '（当时没有写文字）',
+      homeTitle: '此刻状态',
+      homeEmptyBody: '拍一张此刻的样子，看看今天的精神面貌。',
+      homeCapturedLabel: '已记录「此刻」',
+      homeTodayCountLabel: '今天已拍',
+      viewPhotoLabel: '查看全图',
+      viewerHint: '双指放大，拖动查看',
+    );
+  }
 }
 
 /// 语义原子层。基础短句不再出现在页面里，只在这里定义和复用。
@@ -698,6 +734,81 @@ class ActionFeedbackCopy {
 
   /// 某一步没有填写时的占位文本。
   final String emptyValue;
+}
+
+class SelfieCopy {
+  const SelfieCopy({
+    required this.captureTitle,
+    required this.captureSubtitle,
+    required this.noteLabel,
+    required this.noteHint,
+    required this.shutterLabel,
+    required this.retakeLabel,
+    required this.saveLabel,
+    required this.savedTitle,
+    required this.savedBody,
+    required this.permissionTitle,
+    required this.permissionBody,
+    required this.permissionAction,
+    required this.cameraErrorTitle,
+    required this.cameraErrorBody,
+    required this.switchCameraLabel,
+    required this.historyTitle,
+    required this.historySubtitle,
+    required this.historyEmpty,
+    required this.captureCta,
+    required this.editNoteLabel,
+    required this.deleteConfirmTitle,
+    required this.deleteConfirmBody,
+    required this.deleteLabel,
+    required this.cancelLabel,
+    required this.emptyNoteValue,
+    required this.homeTitle,
+    required this.homeEmptyBody,
+    required this.homeCapturedLabel,
+    required this.homeTodayCountLabel,
+    required this.viewPhotoLabel,
+    required this.viewerHint,
+  });
+
+  final String captureTitle;
+  final String captureSubtitle;
+  final String noteLabel;
+  final String noteHint;
+  final String shutterLabel;
+  final String retakeLabel;
+  final String saveLabel;
+  final String savedTitle;
+  final String savedBody;
+  final String permissionTitle;
+  final String permissionBody;
+  final String permissionAction;
+  final String cameraErrorTitle;
+  final String cameraErrorBody;
+  final String switchCameraLabel;
+  final String historyTitle;
+  final String historySubtitle;
+  final String historyEmpty;
+  final String captureCta;
+  final String editNoteLabel;
+  final String deleteConfirmTitle;
+  final String deleteConfirmBody;
+  final String deleteLabel;
+  final String cancelLabel;
+
+  /// 某条自拍当时没写文字时的占位文本。
+  final String emptyNoteValue;
+
+  final String homeTitle;
+  final String homeEmptyBody;
+  final String homeCapturedLabel;
+  final String homeTodayCountLabel;
+
+  /// 点缩略图查看全图时的无障碍标签与提示。
+  final String viewPhotoLabel;
+
+  /// 全屏查看页顶部的操作提示。
+  final String viewerHint;
 }
 
 class HomeAntiVisionCopy {

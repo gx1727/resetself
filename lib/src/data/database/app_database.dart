@@ -6,7 +6,7 @@ class AppDatabase {
 
   final String? pathOverride;
   static const dbName = 'resetself_v1.db';
-  static const dbVersion = 13;
+  static const dbVersion = 14;
 
   Database? _database;
   Future<Database>? _databaseFuture;
@@ -177,6 +177,7 @@ class AppDatabase {
     await _createActionFeedbackTable(db);
     await _addExplorationContext(db);
     await _addExplorationHistory(db);
+    await _createSelfieRecordTable(db);
   }
 
   Future<void> _migrateSchema(
@@ -239,6 +240,28 @@ class AppDatabase {
     if (oldVersion < 13 && newVersion >= 13) {
       await _addExplorationHistory(db);
     }
+    if (oldVersion < 14 && newVersion >= 14) {
+      // v14：自拍记录。只存照片文件名与当时写下的一句话，照片本体在应用私有目录。
+      await _createSelfieRecordTable(db);
+    }
+  }
+
+  /// v14：自拍记录表。
+  ///
+  /// 目的是让「此刻的样子」有一个可以直观看回去的痕迹，
+  /// 因此只记录照片文件名、当时的文字与时间，不派生打分或排名。
+  Future<void> _createSelfieRecordTable(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS selfie_record (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        file_name TEXT NOT NULL DEFAULT '',
+        note TEXT NOT NULL DEFAULT '',
+        captured_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_selfie_time ON selfie_record(captured_at);',
+    );
   }
 
   Future<void> _addExplorationHistory(DatabaseExecutor db) async {

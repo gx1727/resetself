@@ -178,3 +178,24 @@ v12 保存观察问题上下文、反馈方向快照和当前晨稿开始时间�
 | `action_change` | `id`、`previous_action`、`new_action`、可空 `reason`、`created_at`；仅行动文本实际变化时写入 |
 
 开始新探索和恢复历史稿时，晨稿归档、当前稿替换与未提交晚间草稿清理在同一事务内执行。历史稿保留，已提交方向与观察、反馈不改动。所有新表和字段纳入 JSON 备份、恢复与明确清空流程；旧备份缺失字段时使用默认值，不补造原因或上下文。迁移测试覆盖真实 SQLite 结构夹具 v1–v12 升级。
+
+## 2026-11-26 当前实现补充（SQLite v14）
+
+v14 新增自拍记录表。照片本体不存进数据库，只保存文件名，文件放在应用文档目录的 `selfies/`。
+
+```sql
+CREATE TABLE IF NOT EXISTS selfie_record (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  file_name TEXT NOT NULL DEFAULT '',   -- 照片文件名，对应 文档目录/selfies/<file_name>
+  note TEXT NOT NULL DEFAULT '',        -- 当时写下的一句话，可为空
+  captured_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_selfie_time ON selfie_record(captured_at);
+```
+
+约定：
+
+- 照片文件名形如 `selfie_<毫秒时间戳>.jpg`，保存时从相机临时文件复制到 `selfies/`；`resolveSelfiePath(fileName)` 负责拼出可读取的绝对路径。
+- `selfie_record` 纳入 JSON 备份、恢复与清空的固定表清单（当前共 16 张表），但**备份只导出这张表的文字行，不导出照片字节**。
+- `clearAllData()` 除清空表外，会连同 `selfies/` 目录整体删除；恢复备份不会删除本地已有的照片文件。
+- 迁移测试夹具覆盖 v1–v13 升级到 v14，v14 新增表与索引在 `_createSchema` 与 `_migrateSchema` 双写，并用 `_addColumnIfMissing` 兜底。

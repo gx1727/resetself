@@ -39,11 +39,6 @@ class _DailyCheckinPageState extends ConsumerState<DailyCheckinPage> {
       setState(() {
         _submittedStatus = status;
       });
-
-      await Future<void>.delayed(const Duration(milliseconds: 1600));
-      if (mounted) {
-        context.go(AppRoutes.home);
-      }
     } catch (error) {
       if (!mounted) {
         return;
@@ -87,7 +82,12 @@ class _DailyCheckinPageState extends ConsumerState<DailyCheckinPage> {
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 250),
                     child: _submittedStatus != null
-                        ? _CheckinDoneView(status: _submittedStatus!)
+                        ? _CheckinDoneView(
+                            status: _submittedStatus!,
+                            onCapture: () =>
+                                context.push(AppRoutes.selfieCapture),
+                            onBackHome: () => context.go(AppRoutes.home),
+                          )
                         : _CheckinSelectView(
                             onSelect: _handleSelect,
                             isSubmitting: _isSubmitting,
@@ -183,9 +183,15 @@ class _CheckinSelectView extends StatelessWidget {
 }
 
 class _CheckinDoneView extends StatelessWidget {
-  const _CheckinDoneView({required this.status});
+  const _CheckinDoneView({
+    required this.status,
+    required this.onCapture,
+    required this.onBackHome,
+  });
 
   final CheckinStatus status;
+  final VoidCallback onCapture;
+  final VoidCallback onBackHome;
 
   @override
   Widget build(BuildContext context) {
@@ -223,6 +229,54 @@ class _CheckinDoneView extends StatelessWidget {
             height: 1.6,
           ),
         ),
+        const SizedBox(height: 28),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: const Color(0xFFF0F0F0)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.photo_camera_outlined,
+                    size: 18,
+                    color: Color(0xFF819B8E),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '顺手拍一张此刻的样子',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: const Color(0xFF2D2D2D),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '让今天的精神面貌有一个可以直观看回去的痕迹，也可以写一句此刻的话。',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: const Color(0xFF8E8E93),
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 14),
+              FilledButton.icon(
+                onPressed: onCapture,
+                icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                label: const Text('拍一张此刻'),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextButton(onPressed: onBackHome, child: const Text('先回首页')),
       ],
     );
   }

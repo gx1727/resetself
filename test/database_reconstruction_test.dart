@@ -53,7 +53,7 @@ void main() {
     await directory.delete(recursive: true);
   });
 
-  for (var version = 1; version <= 12; version++) {
+  for (var version = 1; version <= 13; version++) {
     test(
       'real SQLite v$version upgrades preserving existing meanings',
       () async {
@@ -74,20 +74,23 @@ void main() {
           'status_tag': '待核对',
           'created_at': '2026-11-13 10:00:00',
         });
-        await db.execute('DROP TABLE morning_archive');
-        await db.execute('DROP TABLE action_change');
-        await db.execute(
-          'ALTER TABLE exploration_state DROP COLUMN review_question_keys',
-        );
-        await db.execute(
-          'ALTER TABLE restructure_draft DROP COLUMN current_step_id',
-        );
-        await db.execute(
-          'ALTER TABLE restructure_draft DROP COLUMN change_reason',
-        );
-        await db.execute(
-          'ALTER TABLE restructure_record DROP COLUMN change_reason',
-        );
+        await db.execute('DROP TABLE selfie_record');
+        if (version < 13) {
+          await db.execute('DROP TABLE morning_archive');
+          await db.execute('DROP TABLE action_change');
+          await db.execute(
+            'ALTER TABLE exploration_state DROP COLUMN review_question_keys',
+          );
+          await db.execute(
+            'ALTER TABLE restructure_draft DROP COLUMN current_step_id',
+          );
+          await db.execute(
+            'ALTER TABLE restructure_draft DROP COLUMN change_reason',
+          );
+          await db.execute(
+            'ALTER TABLE restructure_record DROP COLUMN change_reason',
+          );
+        }
         if (version < 12) {
           await db.execute('DROP TABLE exploration_state');
           await db.execute('ALTER TABLE inertia_sample DROP COLUMN prompt_id');
@@ -166,6 +169,7 @@ void main() {
         expect(record.changeReason, '');
         expect((await repository.getRestructureDraft()).currentStepId, 'anti');
         expect(await repository.getMorningReviewKeys(), isEmpty);
+        expect(await repository.getSelfieRecords(), isEmpty);
         final observations = await repository.getInterruptReflections(
           start: DateTime(2026, 11, 13),
           end: DateTime(2026, 11, 13),

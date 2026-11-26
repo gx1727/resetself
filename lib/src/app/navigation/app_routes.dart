@@ -16,4 +16,10 @@ class AppRoutes {
   static const daytimeInterrupt = '/interrupt';
   static const actionFeedback = '/feedback';
   static const sos = '/sos';
+
+  /// 自拍记录历史页。
+  static const selfies = '/selfies';
+
+  /// 应用内相机拍照页。
+  static const selfieCapture = '/selfies/capture';
 }

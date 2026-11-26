@@ -149,6 +149,7 @@
     <li><b>观察</b>：白天用 6 个示例时点加 3 条追加追问，拿真实行为去核对晨间的解释。</li>
     <li><b>综合</b>：晚间用 11 步向导，把观察整理成明天可以尝试的方向与最小启动行动。</li>
     <li><b>接住与回流</b>：随时可用的 SOS 急救接住最强烈的拉扯；每日校验与行动反馈把结果沉淀成样本。</li>
+    <li><b>自我对照</b>：随时用应用内相机拍一张「此刻的样子」，直观看见自己当下的精神面貌。</li>
   </ul>
   <h3>核心闭环</h3>
   <table>
@@ -161,6 +162,7 @@
     <tr><td>⑥ 状态校准</td><td>每日校验</td><td>三档选一：完全匹配 / 部分偏离 / 完全偏离</td></tr>
     <tr><td>⑦ 行动反馈</td><td>行动反馈页</td><td>尝试了什么 → 发生了什么 → 得到什么认识 → 下一次调整什么</td></tr>
     <tr><td>⑧ 样本沉淀</td><td>惯性样本库</td><td>查看最近 7 天的来源分布、高频偏离模式与正向回流信号</td></tr>
+    <tr><td>⑨ 自我对照</td><td>此刻状态 / 自拍记录</td><td>随时自拍一张「此刻的样子」并写一句话，按时间回看</td></tr>
   </table>
   <div class="callout">「晨间探索 → 日间观察 → 晚间综合」这套方法基于 Dan Koe 的文章 <i>How to fix your entire life in 1 day</i>。原文建议留出一整天、使用纸笔并自主思考；ResetSelf 提供数字记录，也允许跨日继续。最小启动行动、周回顾与专注工具是产品适配或扩展。应用内随时可以从「方法说明」看到这段说明与原链接。</div>
   <div class="callout">本手册所有截图都在 Android 模拟器（Medium_Phone，1080×2400，420dpi）中真机运行截取，截图里的身份、信念与样本均为演示数据。</div>
@@ -387,9 +389,10 @@
     <figure class="shot"><img src="images/s22_home_mid.png" alt="首页中部"><figcaption>中部：反愿景赌注、日间打断与行动反馈入口</figcaption></figure>
     <figure class="shot"><img src="images/s23_home_bottom.png" alt="首页底部"><figcaption>底部：本周摘要、智能建议与当前真空节奏</figcaption></figure>
   </div>
-  <h4>顶部三个入口</h4>
+  <h4>顶部入口</h4>
   <ul>
     <li>左上角气流图标 → 认知真空准备区（<code>/vacuum</code>）。</li>
+    <li>右上角相机图标 → 应用内拍照（<code>/selfies/capture</code>）。</li>
     <li>右上角归档图标（带样本计数角标）→ 惯性样本库（<code>/insights</code>）。</li>
     <li>右上角设置图标 → 设置（<code>/settings</code>）。</li>
   </ul>
@@ -398,6 +401,7 @@
     <tr><th>卡片</th><th>内容</th><th>点击后</th></tr>
     <tr><td>当前核心身份 / 最小启动行动</td><td>来自晚间综合的「新身份叙事」与「最小启动行动」；卡片底部标注「这一步服务的方向」</td><td>修改最小启动行动（弹出编辑面板）</td></tr>
     <tr><td>今日状态</td><td>未校验 → 今天还没有开始校准；已校验 → 今天已完成校验：完全匹配 / 部分偏离 / 完全偏离</td><td>进行今日校验 / 重新校准今天状态（<code>/checkin</code>）</td></tr>
+    <tr><td>此刻状态</td><td>最近一次自拍的缩略图与那句话，以及「今天已拍 N」；还没拍过时提示先拍一张</td><td>点卡片 → 自拍记录（<code>/selfies</code>）；卡上相机圆钮 → 应用内拍照（<code>/selfies/capture</code>）</td></tr>
     <tr><td>反愿景赌注</td><td>如果什么都不改变，这就是你要走向的生活：…（还没写下时提示先完成一次重构）</td><td>重构归档（<code>/restructure</code>）</td></tr>
     <tr><td>日间打断</td><td>今天已记录 N 次自省 / 下一个时点：xx:xx / 还没到下一个打断时点 / 日间提醒已关闭</td><td>日间打断（<code>/interrupt</code>）</td></tr>
     <tr><td>行动反馈</td><td>最近一次尝试与最近一次观察；没有记录时提示「还没有留下反馈记录。完成一次行动后，从这里记下它。」</td><td>行动反馈（<code>/feedback</code>）</td></tr>
@@ -408,6 +412,16 @@
     <tr><td>当前真空节奏（深色）</td><td>专注进行中 / N 分钟安静区、降噪与提醒状态；上一段结束时提示「上一段专注已经结束。现在只回到这一个动作：…」</td><td>真空专注页；也可直接开始 / 结束专注</td></tr>
   </table>
   <p>右下角常驻的<b>SOS 悬浮按钮</b>可以随时进入急救页（<code>/sos</code>），不需要先回到某个入口。</p>
+  <h4>自拍像 ·「此刻状态」</h4>
+  <p>首页顶部多了一张<b>「此刻状态」</b>卡，可以随时给自己拍一张「此刻的样子」并配一句话。它用来直观地看见自己当下的精神面貌，不打分、不评判。</p>
+  <ul>
+    <li>点卡片进入<b>自拍记录</b>（<code>/selfies</code>），按时间回看每一张「此刻」；右上角相机图标可直接进入<b>应用内拍照</b>（<code>/selfies/capture</code>）。</li>
+    <li>拍照页默认使用前置摄像头，可用<b>切换摄像头</b>改用后置；<b>按下快门</b>后可<b>重拍</b>或<b>保存这张</b>，保存前可以先<b>写一句此刻的话</b>（可以留空）。</li>
+    <li>照片保存在应用私有目录，不进入系统相册，也不上传；数据库 <code>selfie_record</code> 只存照片文件名、那句话和拍摄时间。</li>
+    <li>在自拍记录里，每条右侧的菜单可以<b>修改这句话</b>或<b>删除</b>（删除会连同照片一起移除）。</li>
+    <li>第一次拍照会请求相机权限；被拒绝时页面会提示「需要相机权限」，并给出<b>重试相机</b>。</li>
+  </ul>
+  <div class="callout">自拍是产品在原文之外新增的对照入口，只用于自我观察。本地备份包含自拍记录里的文字，但<b>不包含照片文件本身</b>。</div>
 </section>
 
 <section id="p-checkin">
@@ -415,7 +429,7 @@
   <p>路由 <code>/checkin</code>。标题是<b>「今天的行为，匹配你的新身份吗？」</b>，副标题是「无需自责，系统只做状态校准」。三个选项含义如下：</p>
   <div class="shots">
     <figure class="shot"><img src="images/s24_checkin.png" alt="三个选项"><figcaption>三个选项：完全匹配 / 部分偏离 / 完全偏离</figcaption></figure>
-    <figure class="shot"><img src="images/s25_checkin_done.png" alt="完成反馈"><figcaption>提交后的完成反馈（约 1.6 秒后回到首页）</figcaption></figure>
+    <figure class="shot"><img src="images/s25_checkin_done.png" alt="完成反馈"><figcaption>提交后的完成反馈，下方可直接「拍一张此刻」</figcaption></figure>
   </div>
   <table>
     <tr><th>选项</th><th>提交后的反馈</th><th>是否生成样本</th></tr>
@@ -423,7 +437,7 @@
     <tr><td>部分偏离，动作没有完全走稳</td><td>已记录这次偏离 · 这不是失败，只是一条数据。看见它，就有机会调整方法。</td><td>生成「部分偏离」样本</td></tr>
     <tr><td>完全偏离，只记作偏差数据</td><td>已记录这次偏离 · 这次偏离已经记下来了。它不是评判，而是下一次调整方法的依据。</td><td>生成「完全偏离」样本</td></tr>
   </table>
-  <div class="callout">提交后约 1.6 秒会自动回到首页。同一天重复校验会覆盖当天记录，而不是新增一条——所以选错了随时可以「重新校准今天状态」。</div>
+  <div class="callout">提交后会停留在完成页：除了状态反馈，下方还有一张「顺手拍一张此刻的样子」卡，可以<b>拍一张此刻</b>，也可以<b>先回首页</b>。同一天重复校验会覆盖当天记录，而不是新增一条——所以选错了随时可以「重新校准今天状态」。</div>
 </section>
 
 <section id="p-feedback">
@@ -587,6 +601,7 @@
     <tr><td>action_feedback</td><td>行动反馈闭环记录（尝试 / 发生 / 认识 / 调整）与当时的方向快照</td></tr>
     <tr><td>action_change</td><td>最小启动行动的修改历史（原动作、新动作、原因、时间）</td></tr>
     <tr><td>exploration_state</td><td>当前探索的起始时间状态</td></tr>
+    <tr><td>selfie_record</td><td>自拍记录：照片文件名、当时写下的一句话与拍摄时间（照片本体存应用私有目录，不进数据库）</td></tr>
     <tr><td>yearly_archive</td><td>年度身份快照、信念快照、样本总量、校验稳定度</td></tr>
     <tr><td>vacuum_mode_settings</td><td>真空模式偏好（专注时长、降噪、提醒、日间打断时点）</td></tr>
     <tr><td>vacuum_focus_state</td><td>当前真空专注状态（是否进行中、起始时间）</td></tr>
@@ -619,6 +634,8 @@
   <p>数据只在本机，需要先在设置页导出备份并保存好 JSON 文件，再在新设备上把备份放回应用文档目录的 <code>backups</code> 文件夹，使用「从最近备份恢复」还原。</p>
   <h4>Q9 我想彻底从头开始？</h4>
   <p>两个入口：设置页<b>重置为首次引导</b>；或重构归档页<b>彻底清空重建</b>（此项会二次确认）。两者都会清空本地数据。</p>
+  <h4>Q10 自拍的照片会上传吗？备份里有照片吗？</h4>
+  <p>不会上传。照片只保存在应用私有目录，不进入系统相册。本地备份包含自拍记录里的文字，但<b>不包含照片文件本身</b>；「彻底清空重建」会连同照片一起删除。「从最近备份恢复」只还原文字，不会删除本机已有的照片文件。</p>
 </section>
 
 <section id="appendix">
@@ -640,6 +657,8 @@
     <tr><td>惯性样本库</td><td>/insights</td><td>首页右上角归档图标及各类统计卡</td></tr>
     <tr><td>重构归档</td><td>/restructure</td><td>首页反愿景赌注卡</td></tr>
     <tr><td>设置</td><td>/settings</td><td>首页右上角设置图标</td></tr>
+    <tr><td>自拍记录</td><td>/selfies</td><td>首页「此刻状态」卡</td></tr>
+    <tr><td>应用内拍照</td><td>/selfies/capture</td><td>首页右上角相机图标 / 「此刻状态」卡的相机圆钮 / 每日校验完成页</td></tr>
   </table>
   <h3>附录 B：惯性样本的来源类型</h3>
   <table>

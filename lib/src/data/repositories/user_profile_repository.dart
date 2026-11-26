@@ -20,6 +20,7 @@ import '../models/inertia_sample.dart';
 import '../models/morning_archive.dart';
 import '../models/restructure_archive_record.dart';
 import '../models/restructure_draft.dart';
+import '../models/selfie_record.dart';
 import '../models/user_profile.dart';
 import '../models/vacuum_focus_state.dart';
 import '../models/vacuum_mode_settings.dart';
@@ -872,6 +873,7 @@ class UserProfileRepository {
       'exploration_state',
       'morning_archive',
       'action_change',
+      'selfie_record',
     ];
 
     final tables = <String, Object?>{};
@@ -1117,6 +1119,8 @@ class UserProfileRepository {
       await _clearTablesForRestore(txn);
       await _ensureSingleProfileInTransaction(txn);
     });
+
+    await _clearSelfieFiles();
   }
 
   Future<void> _ensureSingleProfileInTransaction(Transaction txn) async {
@@ -1276,6 +1280,7 @@ class UserProfileRepository {
       'exploration_state',
       'morning_archive',
       'action_change',
+      'selfie_record',
     ];
 
     for (final tableName in deleteOrder) {
@@ -1303,6 +1308,7 @@ class UserProfileRepository {
       'exploration_state',
       'morning_archive',
       'action_change',
+      'selfie_record',
     ];
 
     for (final tableName in insertOrder) {
@@ -1337,6 +1343,125 @@ class UserProfileRepository {
     final minute = time.minute.toString().padLeft(2, '0');
     final second = time.second.toString().padLeft(2, '0');
     return '$year$month${day}_$hour$minute$second';
+  }
+
+  // ========== 自拍记录 selfie_record ==========
+
+  /// 自拍照片存放目录：应用文档目录下的 `selfies/`。
+  ///
+  /// 与 `backups/` 一样属于应用私有目录，卸载应用才会清除，不随备份一起导出。
+  Future<Directory> _ensureSelfieDirectory() async {
+    final documentsDirectory = await getApplicationDocumentsDirectory();
+    final selfieDirectory = Directory(
+      p.join(documentsDirectory.path, 'selfies'),
+    );
+    if (!await selfieDirectory.exists()) {
+      await selfieDirectory.create(recursive: true);
+    }
+    return selfieDirectory;
+  }
+
+  /// 把照片文件名还原成可以直接展示的绝对路径。
+  Future<String> resolveSelfiePath(String fileName) async {
+    final documentsDirectory = await getApplicationDocumentsDirectory();
+    return p.join(documentsDirectory.path, 'selfies', fileName);
+  }
+
+  /// 自拍照片目录的绝对路径，供界面拼出每个文件的位置。
+  Future<String> getSelfieDirectoryPath() async {
+    final directory = await _ensureSelfieDirectory();
+    return directory.path;
+  }
+
+  /// 保存一张新自拍：把相机产出的临时照片复制到私有目录，并写一条记录。
+  ///
+  /// [note] 是当时写下的一句话，可以为空。返回写入后的完整记录。
+  Future<SelfieRecord> saveSelfie({
+    required File photo,
+    required String note,
+    DateTime? capturedAt,
+  }) async {
+    final directory = await _ensureSelfieDirectory();
+    final time = capturedAt ?? DateTime.now();
+    final fileName = 'selfie_${time.millisecondsSinceEpoch}.jpg';
+    await photo.copy(p.join(directory.path, fileName));
+
+    final db = await _database.database;
+    final id = await db.insert('selfie_record', {
+      'file_name': fileName,
+      'note': note.trim(),
+      'captured_at': time.toIso8601String(),
+    });
+
+    return SelfieRecord(
+      id: id,
+      fileName: fileName,
+      note: note.trim(),
+      capturedAt: time,
+    );
+  }
+
+  /// 按时间倒序列出自拍记录，最新的排在最前面。
+  Future<List<SelfieRecord>> getSelfieRecords({int? limit}) async {
+    final db = await _database.database;
+    final rows = await db.query(
+      'selfie_record',
+      orderBy: 'captured_at DESC, id DESC',
+      limit: limit,
+    );
+    return rows.map(SelfieRecord.fromMap).toList();
+  }
+
+  /// 最近一条自拍记录，还没有拍过就返回 null。
+  Future<SelfieRecord?> getLatestSelfie() async {
+    final records = await getSelfieRecords(limit: 1);
+    return records.isEmpty ? null : records.first;
+  }
+
+  /// 统计某一天拍了几张自拍（按本地日期切分）。
+  Future<int> countSelfiesOn(DateTime day) async {
+    final records = await getSelfieRecords();
+    return records
+        .where(
+          (record) =>
+              record.capturedAt.year == day.year &&
+              record.capturedAt.month == day.month &&
+              record.capturedAt.day == day.day,
+        )
+        .length;
+  }
+
+  /// 只改某条自拍的文字，照片保持不动。
+  Future<void> updateSelfieNote(int id, String note) async {
+    final db = await _database.database;
+    await db.update(
+      'selfie_record',
+      {'note': note.trim()},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  /// 删除某条自拍：记录和对应的照片文件一起移除。
+  Future<void> deleteSelfie(SelfieRecord record) async {
+    final db = await _database.database;
+    await db.delete('selfie_record', where: 'id = ?', whereArgs: [record.id]);
+
+    final file = File(await resolveSelfiePath(record.fileName));
+    if (await file.exists()) {
+      await file.delete();
+    }
+  }
+
+  /// 清空所有自拍照片文件（清空数据时一并调用）。
+  Future<void> _clearSelfieFiles() async {
+    final documentsDirectory = await getApplicationDocumentsDirectory();
+    final selfieDirectory = Directory(
+      p.join(documentsDirectory.path, 'selfies'),
+    );
+    if (await selfieDirectory.exists()) {
+      await selfieDirectory.delete(recursive: true);
+    }
   }
 
   // ========== 身份库 identity_anchor ==========

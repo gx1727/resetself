@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:path/path.dart' as p;
 
 import '../../../app/navigation/app_routes.dart';
 import '../../../app/state/app_controller.dart';
@@ -13,12 +16,14 @@ import '../../../data/models/action_feedback.dart';
 import '../../../data/models/daily_checkin.dart';
 import '../../../data/models/inertia_sample.dart';
 import '../../../data/models/restructure_archive_record.dart';
+import '../../../data/models/selfie_record.dart';
 import '../../../data/models/vacuum_focus_state.dart';
 import '../../../data/models/vacuum_mode_settings.dart';
 import '../../../data/models/weekly_review_summary.dart';
 import '../application/home_providers.dart';
 import '../../vacuum/application/vacuum_mode_providers.dart';
 import '../../feedback/application/action_feedback_providers.dart';
+import '../../selfie/application/selfie_providers.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -35,6 +40,9 @@ class HomePage extends ConsumerWidget {
     final latestRestructureAsync = ref.watch(latestRestructureRecordProvider);
     final todayInterruptAsync = ref.watch(todayInterruptReflectionsProvider);
     final actionFeedbacksAsync = ref.watch(recentActionFeedbacksProvider);
+    final latestSelfieAsync = ref.watch(latestSelfieProvider);
+    final todaySelfieCountAsync = ref.watch(todaySelfieCountProvider);
+    final selfieDirectoryAsync = ref.watch(selfieDirectoryPathProvider);
 
     final identityText = profile.identityText.isEmpty
         ? '“我是一个\n看重长远价值的人”'
@@ -87,6 +95,13 @@ class HomePage extends ConsumerWidget {
                         ],
                       ),
                       const Spacer(),
+                      IconButton(
+                        onPressed: () => context.push(AppRoutes.selfieCapture),
+                        icon: const Icon(
+                          Icons.photo_camera_outlined,
+                          color: Color(0xFF8E8E93),
+                        ),
+                      ),
                       Stack(
                         children: [
                           IconButton(
@@ -318,6 +333,15 @@ class HomePage extends ConsumerWidget {
                                 ),
                               ],
                             ),
+                          ),
+                          const SizedBox(height: 16),
+                          _HomeSelfieCard(
+                            latest: latestSelfieAsync.valueOrNull,
+                            todayCount: todaySelfieCountAsync.valueOrNull ?? 0,
+                            directoryPath: selfieDirectoryAsync.valueOrNull,
+                            onTapHistory: () => context.push(AppRoutes.selfies),
+                            onCapture: () =>
+                                context.push(AppRoutes.selfieCapture),
                           ),
                           const SizedBox(height: 16),
                           _HomeAntiVisionCard(
@@ -771,6 +795,158 @@ String _formatSampleTime(DateTime value) {
   }
 
   return '${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')} $hour:$minute';
+}
+
+class _HomeSelfieCard extends StatelessWidget {
+  const _HomeSelfieCard({
+    required this.latest,
+    required this.todayCount,
+    required this.directoryPath,
+    required this.onTapHistory,
+    required this.onCapture,
+  });
+
+  final SelfieRecord? latest;
+  final int todayCount;
+  final String? directoryPath;
+  final VoidCallback onTapHistory;
+  final VoidCallback onCapture;
+
+  @override
+  Widget build(BuildContext context) {
+    final copy = CopyStrategy.selfie();
+    final record = latest;
+
+    return GestureDetector(
+      onTap: onTapHistory,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: const Color(0xFFF0F0F0)),
+        ),
+        child: Row(
+          children: [
+            _SelfieThumb(record: record, directoryPath: directoryPath),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        copy.homeTitle,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          color: const Color(0xFF2D2D2D),
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      if (todayCount > 0) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE8F0EC),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            '${copy.homeTodayCountLabel} $todayCount',
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  color: const Color(0xFF819B8E),
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    record == null
+                        ? copy.homeEmptyBody
+                        : (record.hasNote
+                              ? record.note
+                              : copy.homeCapturedLabel),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: const Color(0xFF8E8E93),
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            GestureDetector(
+              onTap: onCapture,
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE8F0EC),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                alignment: Alignment.center,
+                child: const Icon(
+                  Icons.photo_camera_outlined,
+                  size: 20,
+                  color: Color(0xFF819B8E),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SelfieThumb extends StatelessWidget {
+  const _SelfieThumb({required this.record, required this.directoryPath});
+
+  final SelfieRecord? record;
+  final String? directoryPath;
+
+  @override
+  Widget build(BuildContext context) {
+    final placeholder = Container(
+      width: 48,
+      height: 48,
+      decoration: const BoxDecoration(
+        color: Color(0xFFE8F0EC),
+        shape: BoxShape.circle,
+      ),
+      alignment: Alignment.center,
+      child: const Icon(
+        Icons.sentiment_satisfied_alt_outlined,
+        size: 22,
+        color: Color(0xFF819B8E),
+      ),
+    );
+
+    final current = record;
+    if (current == null || current.fileName.isEmpty || directoryPath == null) {
+      return placeholder;
+    }
+
+    return ClipOval(
+      child: Image.file(
+        File(p.join(directoryPath!, current.fileName)),
+        width: 48,
+        height: 48,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => placeholder,
+      ),
+    );
+  }
 }
 
 class _HomeAntiVisionCard extends StatelessWidget {

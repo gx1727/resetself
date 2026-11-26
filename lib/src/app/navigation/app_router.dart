@@ -13,6 +13,8 @@ import '../../features/restructure/presentation/restructure_hub_page.dart';
 import '../../features/restructure/presentation/restructure_morning_page.dart';
 import '../../features/restructure/presentation/restructure_setup_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
+import '../../features/selfie/presentation/selfie_capture_page.dart';
+import '../../features/selfie/presentation/selfie_history_page.dart';
 import '../../features/sos/presentation/sos_page.dart';
 import '../../features/vacuum/presentation/vacuum_focus_page.dart';
 import '../state/app_controller.dart';
@@ -129,6 +131,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.settings,
         builder: (context, state) => const SettingsPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.selfies,
+        builder: (context, state) => const SelfieHistoryPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.selfieCapture,
+        builder: (context, state) => const SelfieCapturePage(),
       ),
     ],
   );

@@ -6,6 +6,7 @@ import '../../../data/models/inertia_sample.dart';
 import '../../../data/models/restructure_archive_record.dart';
 import '../../../data/models/weekly_review_summary.dart';
 import '../../vacuum/application/vacuum_mode_providers.dart';
+import '../../selfie/application/selfie_providers.dart';
 
 final todayCheckinProvider = FutureProvider.autoDispose<DailyCheckin?>((ref) {
   return ref.watch(userProfileRepositoryProvider).getTodayCheckin();
@@ -42,4 +43,6 @@ void invalidateHomeSurface(WidgetRef ref) {
   ref.invalidate(vacuumFocusStateProvider);
   ref.invalidate(latestRestructureRecordProvider);
   ref.invalidate(todayInterruptReflectionsProvider);
+  ref.invalidate(latestSelfieProvider);
+  ref.invalidate(todaySelfieCountProvider);
 }
